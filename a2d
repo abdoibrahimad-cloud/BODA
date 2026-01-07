@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(home: A2DStore(), debugShowCheckedModeBanner: false));
+
+class A2DStore extends StatefulWidget {
+  @override
+  _A2DStoreState createState() => _A2DStoreState();
+}
+
+class _A2DStoreState extends State<A2DStore> {
+  bool isAdmin = false; // للتبديل بين الأدمن واليوزر
+  List<Map<String, dynamic>> products = [
+    {"name": "شنطة كاجوال جلد", "price": 500, "points": 50},
+  ];
+  int userPoints = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("A2D", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            Text("شنطة هتميزك", style: TextStyle(color: Colors.white70, fontSize: 10)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => setState(() => isAdmin = !isAdmin),
+            child: Text(isAdmin ? "عرض كـ مستخدم" : "دخول الأدمن", style: TextStyle(color: Colors.amber)),
+          )
+        ],
+      ),
+      body: isAdmin ? buildAdminView() : buildUserView(),
+    );
+  }
+
+  // واجهة المستخدم: تصفح وشراء وحساب نقاط
+  Widget buildUserView() {
+    return Column(
+      children: [
+        Container(
+          padding: EdgeInsets.all(20),
+          color: Colors.amber[100],
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text("نقاطك الحالية:", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text("$userPoints نقطة", style: TextStyle(fontSize: 22, color: Colors.brown)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: products.length,
+            itemBuilder: (context, index) {
+              return Card(
+                margin: EdgeInsets.all(10),
+                child: ListTile(
+                  leading: Icon(Icons.shopping_bag, size: 40, color: Colors.black),
+                  title: Text(products[index]['name']),
+                  subtitle: Text("${products[index]['price']} جنيه"),
+                  trailing: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.black),
+                    onPressed: () {
+                      setState(() {
+                        userPoints += (products[index]['points'] as int);
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("تم الشراء وإضافة النقاط!")));
+                    },
+                    child: Text("شراء", style: TextStyle(color: Colors.white)),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  // واجهة الأدمن: إضافة منتجات
+  Widget buildAdminView() {
+    TextEditingController nameController = TextEditingController();
+    TextEditingController priceController = TextEditingController();
+
+    return Padding(
+      padding: EdgeInsets.all(20),
+      child: Column(
+        children: [
+          Text("لوحة تحكم الأدمن - إضافة منتج جديد", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          TextField(controller: nameController, decoration: InputDecoration(labelText: "اسم الشنطة")),
+          TextField(controller: priceController, decoration: InputDecoration(labelText: "السعر"), keyboardType: TextInputType.number),
+          SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () {
+              setState(() {
+                products.add({
+                  "name": nameController.text,
+                  "price": int.parse(priceController.text),
+                  "points": int.parse(priceController.text) ~/ 10, // نقطة لكل 10 جنيه
+                });
+              });
+              nameController.clear();
+              priceController.clear();
+            },
+            child: Text("إضافة المنتج للمتجر"),
+          )
+        ],
+      ),
+    );
+  }
+}
